@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escalier balancé, projet Salhi</title>
+<meta name="claude:search" content="Simulation 3D interactive d'un escalier béton en U à deux quarts tournants pour une maison individuelle. On compare des marches rayonnantes et des marches balancées, on fait tourner la maquette et on lance une montée animée qui affiche le giron de chaque marche. Page sobre façon plan d'architecte, avec maquette 3D, chiffres clés et hypothèses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--mute:light-dark(#5c5c58,#a8a8a3);--plane:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#111111,#ededeb);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:500;font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0 0 10px}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:36px 0 18px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sp{flex:1}
+</style>
+<header class="w">
+<h1>Même cage, mêmes 17 marches : le balancement rend chaque pas identique</h1>
+<p>Escalier béton RDC vers étage, cage de 1,90 × 2,00 m. Comparez le dessin actuel à marches rayonnantes et la proposition à marches balancées, puis lancez une montée pour voir la profondeur de chaque marche sur la ligne de foulée.</p>
+<div class="bar">
+<button id="bA">Actuel : marches rayonnantes</button>
+<button id="bB" class="on">Proposition : marches balancées</button>
+<span class="sp"></span>
+<button id="bView">Vue de dessus</button>
+<button id="bPlay">Lancer la montée</button>
+</div>
+</header>
+<style>
+.stage{background:var(--plane)}
+#wrap{position:relative;height:min(62vh,560px);min-height:360px;cursor:grab;touch-action:none}
+#hud{position:absolute;left:16px;top:14px;background:var(--bg);padding:8px 12px;font-size:14px;border:1px solid var(--line)}
+#hud b{font-weight:500;font-size:20px;display:block}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:10px 0 0}
+.leg i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line)}
+</style>
+<section class="stage">
+<div class="w"><div id="wrap"><div id="hud"><span id="hl">Glisser pour tourner</span><b id="hv">17 hauteurs</b></div></div></div>
+</section>
+<div class="w leg"><span><i style="background:#d8d8d4"></i>Giron entre 22 et 28 cm</span><span><i style="background:#ffb000"></i>Giron hors plage : marche trop courte ou trop longue</span><span><i style="background:#ffe600;border-radius:50%"></i>Pied sur la ligne de foulée</span></div>
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;margin:28px 0 8px;border-top:1px solid var(--line)}
+.col{padding:18px 18px 18px 0}
+.col h2{font-weight:500;font-size:18px;margin:0 0 10px}
+.col dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
+.col dt{color:var(--mute)}.col dd{margin:0;font-weight:500}
+.col.hi dd.k{background:var(--acc);color:#111;padding:0 6px;justify-self:start}
+.notes{font-size:14px;color:var(--mute);max-width:80ch;padding:8px 0 48px}
+</style>
+<div class="w">
+<div class="figs">
+<div class="col"><h2>Actuel : marches rayonnantes</h2><dl>
+<dt>Hauteur de marche</dt><dd>17,1 cm (17 hauteurs)</dd>
+<dt>Giron sur la foulée</dt><dd>de 16 à 29 cm</dd>
+<dt>2h + g</dt><dd>de 50 à 63 cm</dd>
+<dt>Côté noyau, virage</dt><dd>marches en pointe</dd></dl></div>
+<div class="col hi"><h2>Proposition : marches balancées</h2><dl>
+<dt>Hauteur de marche</dt><dd>17,1 cm (17 hauteurs)</dd>
+<dt>Giron sur la foulée</dt><dd class="k">23,4 cm, identique partout</dd>
+<dt>2h + g</dt><dd>57,5 cm, nez de marche de 2 à 3 cm conseillé</dd>
+<dt>Côté noyau</dt><dd>11 cm minimum, 17 cm aux extrémités</dd></dl></div>
+</div>
+<p class="notes">Hypothèses : hauteur à monter 2,90 m (2,50 m sous plafond et 40 cm de plancher), noyau central de 10 cm, ligne de foulée au milieu de l'emmarchement, à 50 cm de l'axe. Esquisse indicative, non contractuelle : le calepinage définitif revient au constructeur et au maçon selon les épaisseurs réelles de chape et de revêtement. À prévoir : main courante des deux côtés, échappée d'au moins 2,00 m.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const D={"a":{"p":[[[0.05,0],[0.05,0.255],[0.95,0.255],[0.95,0]],[[0.05,0.255],[0.05,0.504],[0.95,0.504],[0.95,0.255]],[[0.05,0.504],[0.05,0.752],[0.95,0.752],[0.95,0.504]],[[0.05,0.752],[0.05,1.001],[0.95,1.001],[0.95,0.752]],[[0.05,1.001],[0.05,1.086],[0,1.086],[0.95,1.498],[0.95,1.001]],[[0,1.086],[0,1.086],[0.95,2.0],[0.95,1.498]],[[0,1.086],[0,1.086],[0.477,2.0],[0.95,2.0]],[[0,1.086],[0,1.086],[0.0,2.0],[0.477,2.0]],[[0,1.086],[0,1.086],[-0.471,2.0],[0.0,2.0]],[[0,1.086],[0,1.086],[-0.95,2.0],[-0.471,2.0]],[[0,1.086],[0,1.086],[-0.95,1.498],[-0.95,2.0]],[[0,1.086],[-0.05,1.086],[-0.05,1.001],[-0.95,1.001],[-0.95,1.498]],[[-0.05,1.001],[-0.05,0.752],[-0.95,0.752],[-0.95,1.001]],[[-0.05,0.752],[-0.05,0.504],[-0.95,0.504],[-0.95,0.752]],[[-0.05,0.504],[-0.05,0.255],[-0.95,0.255],[-0.95,0.504]],[[-0.05,0.255],[-0.05,0],[-0.95,0],[-0.95,0.255]]],"m":[[0.5,0.128,25.5],[0.5,0.38,24.9],[0.5,0.628,24.8],[0.5,0.877,24.9],[0.496,1.146,29.0],[0.416,1.363,17.8],[0.299,1.486,16.2],[0.118,1.572,24.1],[-0.118,1.572,23.8],[-0.298,1.488,16.5],[-0.415,1.364,17.8],[-0.496,1.146,29.0],[-0.5,0.876,24.9],[-0.5,0.627,24.8],[-0.5,0.379,24.9],[-0.5,0.127,25.5]]},"b":{"p":[[[0.05,0],[0.05,0.174],[0.95,0.293],[0.95,0]],[[0.05,0.174],[0.05,0.34],[0.95,0.596],[0.95,0.293]],[[0.05,0.34],[0.05,0.495],[0.95,0.908],[0.95,0.596]],[[0.05,0.495],[0.05,0.642],[0.95,1.229],[0.95,0.908]],[[0.05,0.642],[0.05,0.779],[0.95,1.571],[0.95,1.229]],[[0.05,0.779],[0.05,0.908],[0.861,2.0],[0.95,2.0],[0.95,1.571]],[[0.05,0.908],[0.05,1.026],[0.388,2.0],[0.861,2.0]],[[0.05,1.026],[0.05,1.086],[0.0,1.086],[0.0,2.0],[0.388,2.0]],[[0.0,1.086],[-0.05,1.086],[-0.05,1.026],[-0.388,2.0],[0.0,2.0]],[[-0.05,1.026],[-0.05,0.907],[-0.861,2.0],[-0.388,2.0]],[[-0.05,0.907],[-0.05,0.779],[-0.95,1.571],[-0.95,2.0],[-0.861,2.0]],[[-0.05,0.779],[-0.05,0.642],[-0.95,1.229],[-0.95,1.571]],[[-0.05,0.642],[-0.05,0.495],[-0.95,0.908],[-0.95,1.229]],[[-0.05,0.495],[-0.05,0.339],[-0.95,0.596],[-0.95,0.908]],[[-0.05,0.339],[-0.05,0.174],[-0.95,0.293],[-0.95,0.596]],[[-0.05,0.174],[-0.05,0],[-0.95,0],[-0.95,0.293]]],"m":[[0.5,0.117,23.4],[0.5,0.351,23.4],[0.5,0.585,23.4],[0.5,0.819,23.4],[0.5,1.053,23.4],[0.46,1.281,23.4],[0.323,1.468,23.4],[0.116,1.572,23.4],[-0.116,1.572,23.4],[-0.323,1.468,23.4],[-0.46,1.281,23.4],[-0.5,1.053,23.4],[-0.5,0.819,23.4],[-0.5,0.585,23.4],[-0.5,0.351,23.4],[-0.5,0.117,23.4]]},"H":2.9,"YC":1.086};
+const h=D.H/17, wrap=document.getElementById('wrap'), hl=document.getElementById('hl'), hv=document.getElementById('hv');
+const fr=n=>n.toFixed(1).replace('.',',');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(2,window.devicePixelRatio));wrap.appendChild(R.domElement);
+const S=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,0.05,50);
+S.add(new THREE.HemisphereLight(0xffffff,0x777777,0.95));const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(3,6,4);S.add(dl);
+const grp=new THREE.Group();S.add(grp);
+const box=(w,hh,d,x,y,z,m)=>{const g=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m);g.position.set(x,y,z);return g;};
+const glass=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.22,side:THREE.DoubleSide});
+grp.add(box(0.1,D.H,D.YC,0,D.H/2,-D.YC/2,new THREE.MeshLambertMaterial({color:0x8a8a86})));
+grp.add(box(0.02,D.H,2,0.96,D.H/2,-1,glass));grp.add(box(0.02,D.H,2,-0.96,D.H/2,-1,glass));grp.add(box(1.94,D.H,0.02,0,D.H/2,-2.01,glass));
+grp.add(box(0.9,0.03,1.0,-0.5,D.H-0.015,0.5,new THREE.MeshLambertMaterial({color:0xbdbdb8})));
+grp.add(box(3.2,0.01,3.4,0,-0.006,-0.4,new THREE.MeshLambertMaterial({color:0xf2f2ef})));
+const walker=new THREE.Mesh(new THREE.SphereGeometry(0.065,24,16),new THREE.MeshLambertMaterial({color:0xffe600}));walker.visible=false;grp.add(walker);
+let stairs=null, marks=[];
+function build(k){
+  if(stairs)grp.remove(stairs);stairs=new THREE.Group();marks=[];const V=D[k];
+  V.p.forEach((poly,i)=>{
+    const sh=new THREE.Shape();poly.forEach((p,j)=>j?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+    const top=(i+1)*h,g=V.m[i][2],bad=g<22||g>28;
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:top,bevelEnabled:false});geo.rotateX(-Math.PI/2);
+    stairs.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:bad?0xffb000:0xd8d8d4})));
+    stairs.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:0x222222})));
+    const m=V.m[i],f=new THREE.Mesh(new THREE.CircleGeometry(0.045,20),new THREE.MeshBasicMaterial({color:0x111111}));
+    f.rotation.x=-Math.PI/2;f.position.set(m[0],top+0.004,-m[1]);stairs.add(f);marks.push([m[0],top,-m[1],g]);
+  });
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(marks.map(m=>new THREE.Vector3(m[0],m[1]+0.01,m[2]))),new THREE.LineDashedMaterial({color:0x111111,dashSize:0.05,gapSize:0.04}));
+  ln.computeLineDistances();stairs.add(ln);grp.add(stairs);
+  hl.textContent=k==='b'?'Marches balancées':'Marches rayonnantes';hv.textContent=k==='b'?'Giron 23,4 cm partout':'Giron de 16 à 29 cm';
+}
+let th=0.75,ph=0.62,dist=5.4,topV=false;
+function place(){if(topV){cam.up.set(0,0,-1);cam.position.set(0,6.4,-0.9);cam.lookAt(0,0,-0.9);}else{cam.up.set(0,1,0);cam.position.set(dist*Math.sin(th)*Math.cos(ph),1.3+dist*Math.sin(ph),-1+dist*Math.cos(th)*Math.cos(ph));cam.lookAt(0,1.2,-1);}}
+function size(){const w=wrap.clientWidth,hh=wrap.clientHeight;R.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(wrap);
+let drag=null;
+wrap.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];wrap.setPointerCapture(e.pointerId);});
+wrap.addEventListener('pointermove',e=>{if(!drag||topV)return;th-=(e.clientX-drag[0])*0.01;ph=Math.max(0.05,Math.min(1.4,ph+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];place();});
+wrap.addEventListener('pointerup',()=>drag=null);
+let anim=null;
+const bA=document.getElementById('bA'),bB=document.getElementById('bB'),bV=document.getElementById('bView'),bP=document.getElementById('bPlay');
+function sel(k){bA.classList.toggle('on',k==='a');bB.classList.toggle('on',k==='b');anim=null;walker.visible=false;build(k);}
+bA.onclick=()=>sel('a');bB.onclick=()=>sel('b');
+bV.onclick=()=>{topV=!topV;bV.textContent=topV?'Vue 3D':'Vue de dessus';place();};
+bP.onclick=()=>{anim={t:0};walker.visible=true;};
+const slow=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(anim){anim.t+=dt*(slow?0.8:1.5);const n=marks.length,i=Math.min(n-1,Math.floor(anim.t)),f=Math.min(1,(anim.t-Math.floor(anim.t))*1.4);
+    const a=i===0?[0.5,0,0.05,0]:marks[i-1],b=marks[i];
+    walker.position.set(a[0]+(b[0]-a[0])*f,Math.max(a[1],b[1])+0.08+0.06*Math.sin(Math.PI*f),a[2]+(b[2]-a[2])*f);
+    hl.textContent=`Marche ${i+1} sur 16`;hv.textContent=`Giron ${fr(b[3])} cm`;
+    if(anim.t>=n+0.6){anim=null;walker.visible=false;hl.textContent='Arrivée à l\'étage';hv.textContent='17 hauteurs de 17,1 cm';}}
+  R.render(S,cam);requestAnimationFrame(loop);}
+build('b');size();place();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
