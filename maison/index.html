@@ -255,7 +255,7 @@ function clickWalk(cx,cy){const r=R.domElement.getBoundingClientRect();ray.setFr
 
 function startWalk(){walk=true;amb.intensity=0.28;Object.values(G).forEach(g=>g.visible=true);cam.fov=58;cam.near=0.05;cam.updateProjectionMatrix();pad.style.display='grid';mini.style.display='block';jump.style.display='block';target=null;
   wx=2.55;wy=4.35;wf=F0;eye=wf+1.62;yaw=-Math.PI/2;pitch=0;hl.textContent='Visite : '+levelName(wf);hv.textContent='Cliquez au sol pour avancer';
-  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m==='walk'));}
+  document.querySelectorAll('#modes button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==='walk'));}
 function stopWalk(){walk=false;amb.intensity=0.15;mini.style.display='none';jump.style.display='none';cam.fov=35;cam.near=0.1;cam.updateProjectionMatrix();pad.style.display='none';}
 addEventListener('keydown',e=>{if(!walk)return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -289,8 +289,8 @@ const MODES={ext:['Vue extérieure côté rue','Faîtage 9,61 m',{},[2.6,0.38,26
  rdc:['Rez-de-chaussée','Séjour 30 m², cuisine 16 m², chambre',{roof:0,f2:0,f1:0,r1:0,s1:0},[1.75,1.1,21,6.15,0.5,4.5]],
  esc:['Escalier','17 hauteurs, marches balancées',{roof:0,f2:0,f1:0,r1:0,s1:0},[2.2,0.8,8.5,5.4,1.2,2.8]]};
 function setMode(k){if(k==='walk'){startWalk();return;}stopWalk();const m=MODES[k];Object.entries(G).forEach(([n,g])=>g.visible=m[2][n]!==0);hl.textContent=m[0];hv.textContent=m[1];
-  [th,ph,dist]=m[3];tgt.set(m[3][3],m[3][4],m[3][5]);place();document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===k));}
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  [th,ph,dist]=m[3];tgt.set(m[3][3],m[3][4],m[3][5]);place();document.querySelectorAll('#modes button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));}
+document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 let last=performance.now();function loop(now){const dt=Math.min(0.05,((now||last)-last)/1000);last=now||last;if(walk)stepWalk(dt);R.render(S,cam);requestAnimationFrame(loop);}
 document.getElementById('corr').onchange=e=>{buildI0(+e.target.value);buildFurn();};document.getElementById('bFurn').onclick=function(){furnished=!furnished;this.classList.toggle('on',furnished);this.setAttribute('aria-pressed',furnished);buildFurn();};buildI0(0);size();setMode('ext');loop();
 }
