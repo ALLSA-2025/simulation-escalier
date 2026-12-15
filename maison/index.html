@@ -142,19 +142,19 @@ function stair(g,base){STAIRP.forEach((poly,i)=>{const s=new THREE.Shape();poly.
 const SG0=new THREE.Group(),SG1=new THREE.Group();G.r0.add(SG0);G.s1.add(SG1);
 function buildStairs(n){NRIS=n;STAIRP=n===16?STAIR16:STAIR;h=2.90/n;SG0.clear();SG1.clear();stair(SG0,F0);stair(SG1,F1);TP=STAIRP.map(p=>p.map(q=>[XC-q[0],Y0-q[1]]));try{Object.keys(GRID).forEach(k=>delete GRID[k]);}catch(e){}}
 buildStairs(17);
-function quad(g,a,b,c,d,m){const geo=new THREE.BufferGeometry().setFromPoints([a,b,c,a,c,d]);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m));}
-function poly(g,pts,m){const geo=new THREE.BufferGeometry(),v=[];for(let i=1;i<pts.length-1;i++)v.push(pts[0],pts[i],pts[i+1]);geo.setFromPoints(v);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,m));}
+function quad(g,a,b,c,d,m){const geo=new THREE.BufferGeometry().setFromPoints([a,b,c,a,c,d]);geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);g.add(o);return o;}
+function poly(g,pts,m){const geo=new THREE.BufferGeometry(),v=[];for(let i=1;i<pts.length-1;i++)v.push(pts[0],pts[i],pts[i+1]);geo.setFromPoints(v);geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);g.add(o);return o;}
 const E=6.33,RI=9.61,XM=5.575;
-quad(G.roof,P(0.895,-0.30,E),P(XM,-0.30,RI),P(XM,9.27,RI),P(0.895,9.27,E),mRoof);
-quad(G.roof,P(10.255,-0.30,E),P(XM,-0.30,RI),P(XM,9.27,RI),P(10.255,9.27,E),mRoof);
+const PANL=quad(G.roof,P(0.895,-0.30,E),P(XM,-0.30,RI),P(XM,9.27,RI),P(0.895,9.27,E),mRoof);
+const PANR=quad(G.roof,P(10.255,-0.30,E),P(XM,-0.30,RI),P(XM,9.27,RI),P(10.255,9.27,E),mRoof);
 quad(G.roof,P(-0.30,-0.355,E),P(0.895,-0.355,E),P(3.16,1.91,7.916),P(-0.30,1.91,7.916),mRoof);
 quad(G.roof,P(-0.30,4.175,E),P(0.895,4.175,E),P(3.16,1.91,7.916),P(-0.30,1.91,7.916),mRoof);
 quad(G.roof,P(12.60,-0.355,E),P(10.255,-0.355,E),P(7.975,1.925,7.927),P(12.60,1.925,7.927),mRoof);
 quad(G.roof,P(12.60,4.205,E),P(10.255,4.205,E),P(7.975,1.925,7.927),P(12.60,1.925,7.927),mRoof);
-[0.02,8.95].forEach(y=>poly(G.roof,[P(1.25,y,TOP),P(XM,y,9.50),P(9.90,y,TOP)],mWall));
+const GAB=[0.02,8.95].map(y=>poly(G.roof,[P(1.25,y,TOP),P(XM,y,9.50),P(9.90,y,TOP)],mWall));
 poly(G.roof,[P(0.02,0,TOP),P(0.02,1.91,7.80),P(0.02,3.82,TOP)],mWall);
 poly(G.roof,[P(12.28,0,TOP),P(12.28,1.925,7.81),P(12.28,3.85,TOP)],mWall);
-[[5.9],[7.3]].forEach(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>E+(10.255-x)*0.7002+0.03;quad(G.roof,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mVel);});
+const VELX=[[5.9],[7.3]].map(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>E+(10.255-x)*0.7002+0.03;return quad(G.roof,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mVel);});
 box(G.roof,5.05,8.05,8.6,5.55,8.55,10.05,mCh);
 
 
@@ -215,7 +215,7 @@ function dseg(x,y,s){const [x0,y0,x1,y1]=s,dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy;let t
 function blocked(x,y,f){const lev=f<1.6?0:f<4.5?1:2;for(const r of BR[lev].concat(typeof FR!=='undefined'?FR[lev]:[]))if(x>r[0]-0.22&&x<r[2]+0.22&&y>r[1]-0.22&&y<r[3]+0.22)return true;for(const s of COL[lev].concat(EXT,[NOY],(typeof FCOL!=='undefined'?FCOL[lev]:[])))if(dseg(x,y,s)<s[4]+0.22)return true;return false;}
 
 const KW=[2.73,8.42],KZ=7.0,RZ=9.0,Y_A=0.36,Y_B=8.61;
-const mRamp=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
+const mRamp=new THREE.MeshLambertMaterial({color:0xf4efe6,side:THREE.DoubleSide});
 function rampZ(x){return Math.min(RZ,KZ+(Math.min(x-KW[0],KW[1]-x))*0.703);}
 KW.forEach(x=>{box(G.f2,x-0.06,Y_A,F2,x+0.06,Y_B,KZ,mIn);COL[2].push([x,Y_A,x,Y_B,0.06]);});
 const RA=new THREE.Group(),RB=new THREE.Group(),GA=new THREE.Group(),GB=new THREE.Group();[RA,RB,GA,GB].forEach(g=>G.att.add(g));
@@ -468,13 +468,13 @@ const MODES={ext:['Vue extérieure côté rue','Faîtage 9,61 m',{},[2.6,0.38,26
  toit:['Sans le toit','En jaune : 1,80 m ou plus (27,5 m²)',{roof:0,att:0},[2.2,0.85,24,6.15,4,4.5]],
  etage:['Étage','4 chambres, salle de bain, douche',{roof:0,f2:0,att:0},[1.75,1.05,22,6.15,3,4.5]],
  rdc:['Rez-de-chaussée','Séjour 30 m², cuisine 16 m², chambre',{roof:0,f2:0,f1:0,r1:0,s1:0,att:0},[1.75,1.1,21,6.15,0.5,4.5]],
- comb:['Combles (vue en coupe)','En jaune : 1,80 m ou plus (27,5 m²)',{roof:0},[2.45,0.62,17,5.6,6.4,4.5]],
+ comb:['Combles (vue en coupe)','En jaune : 1,80 m ou plus (27,5 m²)',{},[2.3,0.5,18,5.6,6.8,4.5]],
  ter:['Terrain et soleil','Parcelle de 474 m², jardin au sud-ouest',{},[2.3,0.75,58,14,0,2]],
  esc:['Escalier','marches balancées',{roof:0,f2:0,f1:0,r1:0,s1:0,att:0},[2.2,0.8,8.5,5.4,1.2,2.8]]};
 let curMode='ext';function setMode(k){curMode=k;if(k==='walk'){startWalk();return;}stopWalk();const m=MODES[k];if(k==='esc')m[1]=NRIS+' hauteurs, marches balancées';Object.entries(G).forEach(([n,g])=>g.visible=m[2][n]!==0);hl.textContent=m[0];hv.textContent=m[1];
   [th,ph,dist]=m[3];tgt.set(m[3][3],m[3][4],m[3][5]);place();document.querySelectorAll('#modes button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));}
 document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-let last=performance.now();function loop(now){const dt=Math.min(0.05,((now||last)-last)/1000);last=now||last;if(walk)stepWalk(dt);if(curMode==='comb'&&!walk){const q=cam.position;RA.visible=q.x>XM;RB.visible=q.x<=XM;GA.visible=q.z>Y_A;GB.visible=q.z<Y_B;}else if(!RA.visible||!RB.visible||!GA.visible||!GB.visible){RA.visible=RB.visible=GA.visible=GB.visible=true;}if(sunAnim){SUN.hr+=dt*1.2;if(SUN.hr>21.5){SUN.hr=21.5;sunAnim=false;document.getElementById('sunPlay').classList.remove('on');}document.getElementById('sunHr').value=SUN.hr;placeSun();}R.render(S,cam);requestAnimationFrame(loop);}
+let last=performance.now();function loop(now){const dt=Math.min(0.05,((now||last)-last)/1000);last=now||last;if(walk)stepWalk(dt);if(curMode==='comb'&&!walk){const q=cam.position;RA.visible=PANL.visible=q.x>XM;RB.visible=PANR.visible=q.x<=XM;VELX.forEach(v=>v.visible=PANR.visible);GA.visible=GAB[0].visible=q.z>Y_A;GB.visible=GAB[1].visible=q.z<Y_B;}else if(!RA.visible||!RB.visible||!GA.visible||!GB.visible){RA.visible=RB.visible=GA.visible=GB.visible=PANL.visible=PANR.visible=GAB[0].visible=GAB[1].visible=true;VELX.forEach(v=>v.visible=true);}if(sunAnim){SUN.hr+=dt*1.2;if(SUN.hr>21.5){SUN.hr=21.5;sunAnim=false;document.getElementById('sunPlay').classList.remove('on');}document.getElementById('sunHr').value=SUN.hr;placeSun();}R.render(S,cam);requestAnimationFrame(loop);}
 document.getElementById('corr').onchange=e=>{buildI0(+e.target.value);buildFurn();shadows();};
 const tog=(id,fn)=>{const b=document.getElementById(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);fn(on);};};
 tog('bElec',on=>EL.forEach(g=>g.visible=on));tog('bSols',on=>FL.forEach(g=>g.visible=on));
