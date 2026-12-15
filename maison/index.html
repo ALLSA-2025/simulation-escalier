@@ -24,6 +24,7 @@ header p{margin:0;color:var(--mute);max-width:72ch}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
 button.on{background:var(--ink);color:var(--bg)}
+select#corr{font:inherit;font-size:15px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:0}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <header class="w">
@@ -36,6 +37,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <button data-m="rdc">Rez-de-chaussée</button>
 <button data-m="esc">Escalier</button>
 <button data-m="walk" id="bWalk">Se promener</button>
+<select id="corr" aria-label="Largeur du couloir du rez-de-chaussée"><option value="0">Couloir RDC : 91 cm (plan)</option><option value="0.09">Couloir RDC : 1,00 m</option><option value="0.19">Couloir RDC : 1,10 m</option></select>
 </div>
 </header>
 <style>
@@ -62,7 +64,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="f"><span>Combles à 1,80 m ou plus</span><b>27,5 m²</b></div>
 <div class="f"><span>Gouttière / faîtage</span><b>6,33 / 9,61 m</b></div>
 </div>
-<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le mobilier n'est pas représenté. Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
+<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le mobilier n'est pas représenté. Le choix « Couloir RDC » décale le bloc WC et placard vers le séjour pour essayer un couloir plus large (le plan au sol, lui, reste celui du 14/12). Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -71,10 +73,10 @@ const STAIR=[[[0.05,0],[0.05,0.174],[0.95,0.293],[0.95,0]],[[0.05,0.174],[0.05,0
 const wrap=document.getElementById('wrap'),hl=document.getElementById('hl'),hv=document.getElementById('hv');
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio));wrap.appendChild(R.domElement);
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,0.1,200);
-S.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.85));const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-8,14,-6);S.add(sun);
+S.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.85));const amb=new THREE.AmbientLight(0xffffff,0.15);S.add(amb);const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(-8,14,-6);S.add(sun);
 const P=(x,y,z)=>new THREE.Vector3(x,z,y);
 const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
-const mWall=M(0xe9e2d3),mRoof=M(0x9a4a32),mGlass=new THREE.MeshLambertMaterial({color:0x9fb6c8,transparent:true,opacity:0.55,side:THREE.DoubleSide}),mFrame=M(0x6c7c98),mDoor=M(0x24364d),mSlab=M(0xcfcac0),mStair=M(0xd8d8d4),mNoy=M(0x8a8a86),mVel=M(0x2b3440),mCh=M(0xe9e2d3);
+const mWall=M(0xfbfbf8),mRoof=M(0x9a4a32),mGlass=new THREE.MeshLambertMaterial({color:0x9fb6c8,transparent:true,opacity:0.55,side:THREE.DoubleSide}),mFrame=M(0x6c7c98),mDoor=M(0x24364d),mSlab=M(0xcfcac0),mStair=M(0xd8d8d4),mNoy=M(0x8a8a86),mVel=M(0x2b3440),mCh=M(0xfbfbf8);
 const G={r0:new THREE.Group(),r1:new THREE.Group(),f1:new THREE.Group(),f2:new THREE.Group(),roof:new THREE.Group(),s1:new THREE.Group()};
 Object.values(G).forEach(g=>S.add(g));
 const T=0.30,F0=0.15,F1=3.05,F2=5.95,TOP=6.55;
@@ -137,9 +139,9 @@ poly(G.roof,[P(12.28,0,TOP),P(12.28,1.925,7.81),P(12.28,3.85,TOP)],mWall);
 [[5.9],[7.3]].forEach(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>E+(10.255-x)*0.7002+0.03;quad(G.roof,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mVel);});
 box(G.roof,5.05,8.05,8.6,5.55,8.55,10.05,mCh);
 
-box(S,-30,-30,-0.02,42,40,0,M(0xb3bc9f));
+box(S,-30,-30,-0.02,42,40,0,M(0x9fae86));
 
-const mIn=M(0xf6f3ec),mBl=M(0xd6cdbb);
+const mIn=M(0xffffff),mBl=M(0xd6cdbb);
 const COL=[[],[],[]];
 const I0=new THREE.Group(),I1=new THREE.Group();G.r0.add(I0);G.r1.add(I1);
 function iwall(g,lev,w,z0,z1){const [x0,y0,x1,y1,gaps,t0]=w,t=t0||0.07,gs=(gaps||[]).slice().sort((p,q)=>p[0]-q[0]),vert=x0===x1;
@@ -155,11 +157,14 @@ const W1=[[1.25,3.12,3.42,3.12],[3.42,3.12,4.47,3.12,[[3.55,4.28]]],[1.25,3.12,1
  [5.68,0.36,5.68,1.80],[4.47,1.80,6.62,1.80],[4.47,1.80,4.47,3.84],[6.50,1.80,6.50,3.84,[],0.22],[6.62,1.80,6.62,2.30],[6.62,2.30,7.50,2.30,[[6.72,7.42]]],
  [7.50,0.36,7.50,3.55,[[2.75,3.48]]],[7.50,3.55,9.90,3.55,[[8.25,8.98]]],[7.42,3.55,7.42,4.85],[4.45,4.85,9.90,4.85,[[4.85,5.58],[6.66,7.39]]],[5.70,4.85,5.70,8.61]];
 const B1=[[4.50,0.40,5.62,1.75,2.2],[5.72,0.40,7.45,0.95,2.2],[5.74,4.90,6.40,7.95,2.2],[5.80,8.05,6.35,8.55,2.2],[1.60,3.17,3.35,3.88,0.55],[1.60,5.30,2.80,5.90,0.85]];
-W0.forEach(w=>iwall(I0,0,w,F0,F1-0.30));B0.forEach(b=>block(I0,0,b,F0));
+const PORCH=[[1.75,3.92,1.75,5.62,0.05],[1.25,3.92,1.75,3.92,0.05],[1.25,5.62,1.75,5.62,0.05]];let corrD=0;
+function buildI0(d){corrD=d;I0.clear();COL[0].length=0;PORCH.forEach(p=>COL[0].push(p));delete GRID[0];
+  W0.forEach((w,i)=>{const v=(i>=8&&i<=11)?[w[0],w[1]+d,w[2],w[3]+d,w[4],w[5]]:w;iwall(I0,0,v,F0,F1-0.30);});
+  B0.forEach((b,i)=>block(I0,0,i===2?[b[0],b[1]+d,b[2],b[3]+d,b[4]]:b,F0));}
 W1.forEach(w=>iwall(I1,1,w,F1,F2-0.25));B1.forEach(b=>block(I1,1,b,F1));
 const EXT=O.map((a,i)=>{const b=O[(i+1)%O.length];return [a[0],a[1],b[0],b[1],0.32];});
 const NOY=[XC,Y0-1.086,XC,Y0,0.05];
-COL[0].push([1.75,3.92,1.75,5.62,0.05],[1.25,3.92,1.75,3.92,0.05],[1.25,5.62,1.75,5.62,0.05]);
+
 const TP=STAIR.map(p=>p.map(q=>[XC-q[0],Y0-q[1]]));
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
 function floorAt(x,y,cur){
@@ -169,7 +174,7 @@ function dseg(x,y,s){const [x0,y0,x1,y1]=s,dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy;let t
 function blocked(x,y,f){const lev=f<1.6?0:f<4.5?1:2;for(const s of COL[lev].concat(EXT,[NOY]))if(dseg(x,y,s)<s[4]+0.22)return true;return false;}
 
 const KW=[2.73,8.42],KZ=7.0,RZ=9.0,Y_A=0.36,Y_B=8.61;
-const mRamp=new THREE.MeshLambertMaterial({color:0xf3f0e8,side:THREE.DoubleSide});
+const mRamp=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
 function rampZ(x){return Math.min(RZ,KZ+(Math.min(x-KW[0],KW[1]-x))*0.703);}
 KW.forEach(x=>{box(G.f2,x-0.06,Y_A,F2,x+0.06,Y_B,KZ,mIn);COL[2].push([x,Y_A,x,Y_B,0.06]);});
 quad(G.roof,P(KW[0],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[0],Y_B,KZ),mRamp);
@@ -221,10 +226,10 @@ let route=null;
 function clickWalk(cx,cy){const r=R.domElement.getBoundingClientRect();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},cam);plane.constant=-wf;
   if(ray.ray.intersectPlane(plane,hit)&&Math.hypot(hit.x-wx,hit.z-wy)<15)goTo(hit.x,hit.z);}
 
-function startWalk(){walk=true;Object.values(G).forEach(g=>g.visible=true);cam.fov=70;cam.near=0.05;cam.updateProjectionMatrix();pad.style.display='grid';mini.style.display='block';jump.style.display='block';target=null;
+function startWalk(){walk=true;amb.intensity=0.55;Object.values(G).forEach(g=>g.visible=true);cam.fov=58;cam.near=0.05;cam.updateProjectionMatrix();pad.style.display='grid';mini.style.display='block';jump.style.display='block';target=null;
   wx=2.55;wy=4.35;wf=F0;eye=wf+1.62;yaw=-Math.PI/2;pitch=0;hl.textContent='Visite : '+levelName(wf);hv.textContent='Cliquez au sol pour avancer';
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m==='walk'));}
-function stopWalk(){walk=false;mini.style.display='none';jump.style.display='none';cam.fov=35;cam.near=0.1;cam.updateProjectionMatrix();pad.style.display='none';}
+function stopWalk(){walk=false;amb.intensity=0.15;mini.style.display='none';jump.style.display='none';cam.fov=35;cam.near=0.1;cam.updateProjectionMatrix();pad.style.display='none';}
 addEventListener('keydown',e=>{if(!walk)return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 pad.querySelectorAll('button').forEach(b=>{const k='pad_'+b.dataset.k;b.addEventListener('pointerdown',e=>{e.stopPropagation();keys[k]=true;});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>keys[k]=false));});
@@ -260,7 +265,7 @@ function setMode(k){if(k==='walk'){startWalk();return;}stopWalk();const m=MODES[
   [th,ph,dist]=m[3];tgt.set(m[3][3],m[3][4],m[3][5]);place();document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===k));}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 let last=performance.now();function loop(now){const dt=Math.min(0.05,((now||last)-last)/1000);last=now||last;if(walk)stepWalk(dt);R.render(S,cam);requestAnimationFrame(loop);}
-size();setMode('ext');loop();
+document.getElementById('corr').onchange=e=>buildI0(+e.target.value);buildI0(0);size();setMode('ext');loop();
 }
 </script>
 </body>
