@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="f"><span>Combles à 1,80 m ou plus</span><b>27,5 m²</b></div>
 <div class="f"><span>Gouttière / faîtage</span><b>6,33 / 9,61 m</b></div>
 </div>
-<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le mobilier n'est pas représenté. Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées.</p>
+<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le mobilier n'est pas représenté. Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -136,6 +136,7 @@ poly(G.roof,[P(0.02,0,TOP),P(0.02,1.91,7.80),P(0.02,3.82,TOP)],mWall);
 poly(G.roof,[P(12.28,0,TOP),P(12.28,1.925,7.81),P(12.28,3.85,TOP)],mWall);
 [[5.9],[7.3]].forEach(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>E+(10.255-x)*0.7002+0.03;quad(G.roof,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mVel);});
 box(G.roof,5.05,8.05,8.6,5.55,8.55,10.05,mCh);
+
 box(S,-30,-30,-0.02,42,40,0,M(0xb3bc9f));
 
 const mIn=M(0xf6f3ec),mBl=M(0xd6cdbb);
@@ -167,6 +168,17 @@ function floorAt(x,y,cur){
 function dseg(x,y,s){const [x0,y0,x1,y1]=s,dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy;let t=l?((x-x0)*dx+(y-y0)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-x0-t*dx,y-y0-t*dy);}
 function blocked(x,y,f){const lev=f<1.6?0:f<4.5?1:2;for(const s of COL[lev].concat(EXT,[NOY]))if(dseg(x,y,s)<s[4]+0.22)return true;return false;}
 
+const KW=[2.73,8.42],KZ=7.0,RZ=9.0,Y_A=0.36,Y_B=8.61;
+const mRamp=new THREE.MeshLambertMaterial({color:0xf3f0e8,side:THREE.DoubleSide});
+function rampZ(x){return Math.min(RZ,KZ+(Math.min(x-KW[0],KW[1]-x))*0.703);}
+KW.forEach(x=>{box(G.f2,x-0.06,Y_A,F2,x+0.06,Y_B,KZ,mIn);COL[2].push([x,Y_A,x,Y_B,0.06]);});
+quad(G.roof,P(KW[0],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[0],Y_B,KZ),mRamp);
+quad(G.roof,P(KW[1],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[1],Y_B,KZ),mRamp);
+[Y_A,Y_B].forEach(y=>poly(G.roof,[P(KW[0],y,F2),P(KW[0],y,KZ),P(XM,y,RZ),P(KW[1],y,KZ),P(KW[1],y,F2)],mIn));
+[[5.9],[7.3]].forEach(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>rampZ(x)-0.02;quad(G.roof,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mGlass);});
+{const zx=1.775,sh=shapeFrom([[XM-zx,Y_A],[XM+zx,Y_A],[XM+zx,Y_B],[XM-zx,Y_B]],[hole]);const geo=new THREE.ShapeGeometry(sh);geo.rotateX(Math.PI/2);
+ const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:0.28,side:THREE.DoubleSide}));m.position.y=F2+0.01;G.f2.add(m);}
+
 let th=2.6,ph=0.38,dist=26,tgt=new THREE.Vector3(6.15,3,4.5);
 function place(){cam.position.set(tgt.x+dist*Math.cos(ph)*Math.cos(th),tgt.y+dist*Math.sin(ph),tgt.z+dist*Math.cos(ph)*Math.sin(th));cam.lookAt(tgt);}
 
@@ -181,7 +193,7 @@ const JUMP={'Entrée':[2.55,4.35,F0,-Math.PI/2],'Séjour':[3.0,7.4,F0,-Math.PI/2
 const jump=document.getElementById('jump'),mini=document.getElementById('mini'),mc=mini.getContext('2d');let target=null;
 jump.addEventListener('pointerdown',e=>e.stopPropagation());jump.onchange=()=>{const j=JUMP[jump.value];if(j){[wx,wy,wf,yaw]=j;eye=wf+1.62;pitch=0;target=null;route=null;}jump.value='';};
 function drawMini(){const W=mini.width,H=mini.height;mc.fillStyle='#fff';mc.fillRect(0,0,W,H);const im=(wf<1.6?t0:wf<5.8?t1:null);
-  if(im&&im.image)mc.drawImage(im.image,0,0,W,H);else{mc.fillStyle='#d8d8d4';mc.beginPath();O.forEach((p,i)=>i?mc.lineTo(p[0]/12.3*W,p[1]/8.97*H):mc.moveTo(p[0]/12.3*W,p[1]/8.97*H));mc.fill();}
+  if(im&&im.image)mc.drawImage(im.image,0,0,W,H);else{mc.fillStyle='#d8d8d4';mc.beginPath();O.forEach((p,i)=>i?mc.lineTo(p[0]/12.3*W,p[1]/8.97*H):mc.moveTo(p[0]/12.3*W,p[1]/8.97*H));mc.fill();mc.fillStyle='#ffffff';mc.fillRect(KW[0]/12.3*W,Y_A/8.97*H,(KW[1]-KW[0])/12.3*W,(Y_B-Y_A)/8.97*H);mc.fillStyle='rgba(255,230,0,0.5)';mc.fillRect((XM-1.775)/12.3*W,Y_A/8.97*H,3.55/12.3*W,(Y_B-Y_A)/8.97*H);mc.fillStyle='#8a8a86';mc.fillRect(4.47/12.3*W,1.80/8.97*H,2.03/12.3*W,2.04/8.97*H);}
   const px=wx/12.3*W,py=wy/8.97*H,fx=-Math.sin(yaw),fy=-Math.cos(yaw);
   mc.fillStyle='rgba(255,230,0,0.45)';mc.beginPath();mc.moveTo(px,py);mc.arc(px,py,46,Math.atan2(fy,fx)-0.6,Math.atan2(fy,fx)+0.6);mc.fill();
   mc.fillStyle='#111';mc.beginPath();mc.arc(px,py,8,0,7);mc.fill();if(target){mc.strokeStyle='#111';mc.lineWidth=3;mc.beginPath();mc.arc(target[0]/12.3*W,target[1]/8.97*H,9,0,7);mc.stroke();}}
@@ -226,7 +238,7 @@ function stepWalk(dt){
   let mx=dx,my=dy;if(fw||st||tr){target=null;route=null;}
   if(route&&!mx&&!my){const wp=route[0],tx=wp[0]-wx,ty=wp[1]-wy,d=Math.hypot(tx,ty);if(d<0.12){route.shift();if(!route.length){route=null;target=null;}}else{const sp=Math.min(d,1.3*dt);mx=tx/d*sp;my=ty/d*sp;const want=Math.atan2(-tx,-ty);let dd=want-yaw;dd=Math.atan2(Math.sin(dd),Math.cos(dd));yaw+=dd*Math.min(1,dt*4);}}
   if(mx||my){const ok=tryMove(wx+mx,wy+my)||tryMove(wx+mx,wy)||tryMove(wx,wy+my);if(!ok&&route){route.shift();if(!route.length){route=null;target=null;}}}
-  const rn=roomAt(wx,wy,wf);hl.textContent=levelName(wf)+(rn&&rn!=='Escalier'&&rn!=='Combles'?' · '+rn:'');hv.textContent=rn==='Escalier'?'Escalier balancé':'Cliquez au sol pour avancer';drawMini();
+  const rn=roomAt(wx,wy,wf);hl.textContent=levelName(wf)+(rn&&rn!=='Escalier'&&rn!=='Combles'?' · '+rn:'');hv.textContent=rn==='Escalier'?'Escalier balancé':rn==='Combles'?('Hauteur sous rampant : '+(rampZ(wx)-F2).toFixed(2).replace('.',',')+' m'):'Cliquez au sol pour avancer';drawMini();
   eye+=(wf+1.62-eye)*Math.min(1,dt*8);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);cam.position.set(wx,eye,wy);}
 
 function size(){const w=wrap.clientWidth,hh=wrap.clientHeight;R.setSize(w,hh);cam.aspect=w/hh;cam.updateProjectionMatrix();}
@@ -240,7 +252,7 @@ wrap.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=
 wrap.addEventListener('pointerup',e=>{if(walk&&downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<6&&e.target===R.domElement)clickWalk(e.clientX,e.clientY);downAt=null;pts.delete(e.pointerId);});wrap.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
 wrap.addEventListener('wheel',e=>{if(walk)return;e.preventDefault();dist=Math.max(4,Math.min(60,dist*(1+Math.sign(e.deltaY)*0.1)));place();},{passive:false});
 const MODES={ext:['Vue extérieure côté rue','Faîtage 9,61 m',{},[2.6,0.38,26,6.15,3,4.5]],
- toit:['Sans le toit','Combles : 27,5 m² à 1,80 m ou plus',{roof:0},[2.2,0.85,24,6.15,4,4.5]],
+ toit:['Sans le toit','En jaune : 1,80 m ou plus (27,5 m²)',{roof:0},[2.2,0.85,24,6.15,4,4.5]],
  etage:['Étage','4 chambres, salle de bain, douche',{roof:0,f2:0},[1.75,1.05,22,6.15,3,4.5]],
  rdc:['Rez-de-chaussée','Séjour 30 m², cuisine 16 m², chambre',{roof:0,f2:0,f1:0,r1:0,s1:0},[1.75,1.1,21,6.15,0.5,4.5]],
  esc:['Escalier','17 hauteurs, marches balancées',{roof:0,f2:0,f1:0,r1:0,s1:0},[2.2,0.8,8.5,5.4,1.2,2.8]]};
