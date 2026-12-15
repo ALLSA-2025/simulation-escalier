@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="f"><span>Combles à 1,80 m ou plus</span><b>27,5 m²</b></div>
 <div class="f"><span>Gouttière / faîtage</span><b>6,33 / 9,61 m</b></div>
 </div>
-<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le bouton « Meublée » ajoute un mobilier indicatif (lits, canapé, télé, table, cuisine). Le choix « Couloir RDC » décale le bloc WC et placard vers le séjour pour essayer un couloir plus large (le plan au sol, lui, reste celui du 14/12). Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
+<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le bouton « Meublée » ajoute un mobilier indicatif : salon côté entrée, salle à manger côté cuisine, lits, cuisine. Le choix « Couloir RDC » décale le bloc WC et placard vers le séjour pour essayer un couloir plus large (le plan au sol, lui, reste celui du 14/12). Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -196,11 +196,11 @@ function bed(l,z,x0,y0,x1,y1,head){fb(l,x0,y0,x1,y1,z,z+0.5,cB,1);const t=0.08;
 function chair(l,z,x,y,face){fb(l,x-0.22,y-0.22,x+0.22,y+0.22,z+0.42,z+0.47,cW);fb(l,x-0.2,y-0.2,x+0.2,y+0.2,z,z+0.42,cW);
   const b={n:[x-0.22,y-0.22,x+0.22,y-0.18],s:[x-0.22,y+0.18,x+0.22,y+0.22]}[face];fb(l,b[0],b[1],b[2],b[3],z+0.47,z+0.9,cW);}
 function buildFurn(){FG.forEach(g=>g.clear());FCOL.forEach(c=>c.length=0);FR.forEach(c=>c.length=0);if(!furnished)return;const z0=F0,z1=F1,z2=F2,d=corrD;
-  fb(0,6.6,5.30,9.2,6.20,z0,z0+0.45,cF,1);fb(0,6.6,5.30,9.2,5.50,z0+0.45,z0+0.85,cF);fb(0,6.6,5.30,6.8,6.20,z0+0.45,z0+0.65,cF);fb(0,9.0,5.30,9.2,6.20,z0+0.45,z0+0.65,cF);
-  fb(0,7.4,6.65,8.4,7.2,z0,z0+0.40,cW,1);fb(0,6.9,6.4,8.9,7.9,z0,z0+0.012,cR);
-  fb(0,7.0,8.15,8.8,8.55,z0,z0+0.45,cW,1);fb(0,7.18,8.48,8.63,8.54,z0+0.8,z0+1.63,cK);
-  fb(0,2.6,6.85,4.4,7.75,z0+0.72,z0+0.76,cW,1);[[2.7,6.85],[4.3,6.85],[2.7,7.75],[4.3,7.75]].forEach(([x,y])=>fb(0,x-0.04,y-0.04,x+0.04,y+0.04,z0,z0+0.72,cW));
-  [3.0,3.5,4.0].forEach(x=>{chair(0,z0,x,6.55,'n');chair(0,z0,x,8.05,'s');});
+  fb(0,3.40,5.80+d,5.45,6.70+d,z0,z0+0.45,cF,1);fb(0,3.40,5.80+d,5.45,6.00+d,z0+0.45,z0+0.85,cF);fb(0,3.40,5.80+d,3.60,6.70+d,z0+0.45,z0+0.65,cF);fb(0,5.25,5.80+d,5.45,6.70+d,z0+0.45,z0+0.65,cF);
+  fb(0,3.92,7.05,4.92,7.50,z0,z0+0.40,cW,1);fb(0,3.40,6.80+d,5.45,8.10,z0,z0+0.012,cR);
+  fb(0,3.50,8.15,5.35,8.55,z0,z0+0.45,cW,1);fb(0,3.81,8.48,5.03,8.54,z0+0.8,z0+1.49,cK);
+  fb(0,6.8,6.5,8.6,7.4,z0+0.72,z0+0.76,cW,1);[[6.9,6.5],[8.5,6.5],[6.9,7.4],[8.5,7.4]].forEach(([x,y])=>fb(0,x-0.04,y-0.04,x+0.04,y+0.04,z0,z0+0.72,cW));
+  [7.2,7.7,8.2].forEach(x=>{chair(0,z0,x,6.2,'n');chair(0,z0,x,7.7,'s');});
   fb(0,8.15,0.36,11.25,0.96,z0,z0+0.9,cT,1);fb(0,7.55,0.36,8.15,1.0,z0,z0+2.0,cS,1);fb(0,9.0,2.0,10.8,2.9,z0,z0+0.9,cT,1);
   bed(0,z0,1.45,0.36,2.85,2.26,'n');fb(0,4.75,0.95,5.55,1.75,z0,z0+0.05,cS);fb(0,4.9,0.40,5.55,0.85,z0,z0+0.85,cS);fb(0,5.0,5.05+d,5.40,5.65+d,z0,z0+0.40,cS);
   bed(1,z1,1.95,0.36,3.35,2.26,'n');fb(1,1.6,2.62,2.9,3.07,z1,z1+0.75,cW,1);chair(1,z1,2.25,2.35,'s');
@@ -221,7 +221,7 @@ function levelName(f){return f<0.3?'Rez-de-chaussée':f<2.95?'Escalier':f<3.2?'�
 const ROOMS=[[0,[[4.47,1.80,6.50,3.84,'Escalier'],[3.84,0.36,5.60,1.80,'Salle d\'eau'],[5.60,0.36,7.48,1.80,'Cellier'],[4.02,4.75,5.50,5.75,'WC'],[0.30,0.30,3.84,3.79,'Chambre'],[1.75,3.79,3.36,5.75,'Entrée'],[3.36,3.79,5.60,4.75,'Couloir'],[5.60,0.30,12.0,3.84,'Cuisine'],[1.25,3.79,10.0,8.70,'Séjour']]],
  [1,[[4.47,1.80,6.50,3.84,'Escalier'],[5.68,0.30,7.50,2.30,'Dressing'],[7.50,0.30,12.0,3.55,'Chambre parentale'],[7.42,3.55,9.90,4.85,'Douche'],[0.30,0.30,4.47,3.12,'Chambre'],[1.25,3.12,3.42,5.95,'Salle de bain'],[3.42,4.85,4.45,5.95,'Salle de bain'],[3.42,3.12,7.50,4.85,'Dégagement'],[6.50,2.30,7.50,3.84,'Dégagement'],[5.70,4.85,10.0,8.70,'Chambre'],[1.25,4.85,5.70,8.70,'Chambre']]]];
 function roomAt(x,y,f){if(f>5.8)return 'Combles';if(f>0.3&&f<2.95||f>3.2&&f<5.8)return 'Escalier';const L=ROOMS[f<1?0:1][1];for(const r of L)if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3])return r[4];return '';}
-const JUMP={'Entrée':[2.55,4.35,F0,-Math.PI/2],'Séjour':[5.6,7.4,F0,-Math.PI/2],'Cuisine':[8.3,3.25,F0,0],'Chambre du RDC':[2.2,2.95,F0,Math.PI/2],"Palier de l'étage":[5.0,4.35,F1,0],'Chambre parentale':[9.6,2.95,F1,-Math.PI/2],'Salle de bain':[2.6,4.6,F1,Math.PI/2],'Combles':[5.9,6.2,F2,0]};
+const JUMP={'Entrée':[2.55,4.35,F0,-Math.PI/2],'Séjour':[6.0,6.0,F0,Math.PI*0.75],'Cuisine':[8.3,3.25,F0,0],'Chambre du RDC':[2.2,2.95,F0,Math.PI/2],"Palier de l'étage":[5.0,4.35,F1,0],'Chambre parentale':[9.6,2.95,F1,-Math.PI/2],'Salle de bain':[2.6,4.6,F1,Math.PI/2],'Combles':[5.9,6.2,F2,0]};
 const jump=document.getElementById('jump'),mini=document.getElementById('mini'),mc=mini.getContext('2d');let target=null;
 jump.addEventListener('pointerdown',e=>e.stopPropagation());jump.onchange=()=>{const j=JUMP[jump.value];if(j){[wx,wy,wf,yaw]=j;eye=wf+1.62;pitch=0;target=null;route=null;}jump.value='';};
 function drawMini(){const W=mini.width,H=mini.height;mc.fillStyle='#fff';mc.fillRect(0,0,W,H);const im=(wf<1.6?t0:wf<5.8?t1:null);
