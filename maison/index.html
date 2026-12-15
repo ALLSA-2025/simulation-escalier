@@ -36,6 +36,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <button data-m="ext" class="on">Extérieur</button>
 <button data-m="toit">Sans le toit</button>
 <button data-m="etage">Étage</button>
+<button data-m="comb">Combles</button>
 <button data-m="rdc">Rez-de-chaussée</button>
 <button data-m="esc">Escalier</button>
 <button data-m="ter">Terrain</button>
@@ -78,7 +79,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 12px}th,td
 <div class="f"><span>Gouttière / faîtage</span><b>6,33 / 9,61 m</b></div>
 </div>
 <section class="elec"><h2>Plan électrique proposé</h2><p class="lead">Proposition établie pièce par pièce sur les minimums de la norme NF C 15-100 pour un logement neuf, avec prises réseau dans le séjour, chaque chambre et les combles. Activez « Électricité » pour voir les points dans la maquette : <b style="color:#e8590c">●</b> prise, <b style="color:#c9a400">●</b> point lumineux, <b style="color:#1c7ed6">●</b> prise réseau RJ45, <b style="color:#9c36b5">●</b> prise TV, <b style="color:#c92a2a">●</b> circuit spécialisé, <b>●</b> tableau. À valider et compléter avec Balancy et l'électricien.</p><div class="scroll"><table class="stack"><thead><tr><th>Pièce</th><th>Prises</th><th>Points lumineux</th><th>RJ45</th><th>Prise TV</th><th>Circuits spécialisés</th></tr></thead><tbody id="elecBody"></tbody></table></div><button id="copyElec">Copier la liste</button></section>
-<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le bouton « Meublée » ajoute un mobilier indicatif : salon côté entrée, salle à manger côté cuisine, lits, cuisine. Le choix « Couloir RDC » décale le bloc WC et placard vers le séjour pour essayer un couloir plus large (le plan au sol, lui, reste celui du 14/12). Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
+<p class="notes">Maquette indicative, établie à partir des plans du RDC, de l'étage, de la coupe et de la façade nord transmis le 14/12. Les cloisons, portes et placards sont montés d'après les plans, à quelques centimètres près ; le bouton « Meublée » ajoute un mobilier indicatif : salon côté entrée, salle à manger côté cuisine, lits, tabourets de l'îlot. La cuisine équipée (proposition d'implantation reprenant l'évier et le lave-vaisselle du plan sous la fenêtre) est toujours affichée. Le choix « Couloir RDC » décale le bloc WC et placard vers le séjour pour essayer un couloir plus large (le plan au sol, lui, reste celui du 14/12). Toiture à 35°, plancher du RDC 15 cm au-dessus du terrain, planchers de 40 cm. L'escalier montré est la proposition à 17 hauteurs avec marches balancées. Dans les combles, la zone en jaune est celle où l'on tient debout (1,80 m ou plus) ; murets d'environ 1,05 m, d'après la coupe.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -91,7 +92,7 @@ S.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.85));const amb=new THREE.Amb
 const P=(x,y,z)=>new THREE.Vector3(x,z,y);
 const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
 const mVolet=M(0x2c6fae),mBso=M(0x6c7c98),mDoorI=M(0xf1ece2),mWall=M(0xfbfbf8),mRoof=M(0x9a4a32),mGlass=new THREE.MeshLambertMaterial({color:0x9fb6c8,transparent:true,opacity:0.55,side:THREE.DoubleSide}),mFrame=M(0x6c7c98),mDoor=M(0x24364d),mSlab=M(0xcfcac0),mStair=M(0xd8d8d4),mNoy=M(0x8a8a86),mVel=M(0x2b3440),mCh=M(0xfbfbf8);
-const G={r0:new THREE.Group(),r1:new THREE.Group(),f1:new THREE.Group(),f2:new THREE.Group(),roof:new THREE.Group(),s1:new THREE.Group()};
+const G={r0:new THREE.Group(),r1:new THREE.Group(),f1:new THREE.Group(),f2:new THREE.Group(),roof:new THREE.Group(),s1:new THREE.Group(),att:new THREE.Group()};
 Object.values(G).forEach(g=>S.add(g));
 const T=0.30,F0=0.15,F1=3.05,F2=5.95,TOP=6.55;
 function box(g,x0,y0,z0,x1,y1,z1,m){const b=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(z1-z0),Math.abs(y1-y0)),m);b.position.set((x0+x1)/2,(z0+z1)/2,(y0+y1)/2);g.add(b);return b;}
@@ -192,7 +193,7 @@ function iwall(g,lev,w,z0,z1){const [x0,y0,x1,y1,gaps,t0]=w,t=t0||0.07,gs=(gaps|
 function block(g,lev,b,z){box(g,b[0],b[1],z,b[2],b[3],z+b[4],mBl);BR[lev].push([b[0],b[1],b[2],b[3]]);const [x0,y0,x1,y1]=b;COL[lev].push([x0,y0,x1,y0,0],[x1,y0,x1,y1,0],[x1,y1,x0,y1,0],[x0,y1,x0,y0,0]);}
 const W0=[[3.84,0.36,3.84,3.80,[[0.42,1.14]]],[1.25,3.79,3.84,3.79,[[2.94,3.67,-1]]],[3.84,1.80,6.62,1.80],[5.60,0.36,5.60,1.80],[7.48,0.36,7.48,1.80,[[0.95,1.68,-1]]],
  [4.47,1.80,4.47,3.84],[6.50,1.80,6.50,3.84,[],0.22],[5.48,3.84,6.50,3.84,[[5.62,6.35,-1]]],[4.02,4.75,5.50,4.75,[[4.12,4.85]]],[5.50,4.65,5.50,5.75],[3.36,5.75,5.50,5.75],[4.02,4.75,4.02,5.75]];
-const B0=[[3.88,1.84,4.43,3.40,2.2],[3.88,3.45,4.43,3.80,2.0],[3.38,4.78,3.98,5.72,2.2],[5.65,0.40,6.15,1.10,1.0],[5.65,1.17,6.15,1.75,0.9],[6.62,1.80,7.48,2.55,2.2],[11.30,1.40,11.94,2.90,0.9]];
+const B0=[[3.88,1.84,4.43,3.40,2.2],[3.88,3.45,4.43,3.80,2.0],[3.38,4.78,3.98,5.72,2.2],[5.65,0.40,6.15,1.10,1.0],[5.65,1.17,6.15,1.75,0.9],[6.62,1.80,7.48,2.55,2.2]];
 const W1=[[1.25,3.12,3.42,3.12],[3.42,3.12,4.47,3.12,[[3.55,4.28,-1]]],[1.25,3.12,1.25,3.82],[3.42,3.12,3.42,4.85,[[4.00,4.73,-1]]],[3.42,4.85,4.45,4.85],[4.45,4.85,4.45,5.95],[1.25,5.95,4.45,5.95],
  [5.68,0.36,5.68,1.80],[4.47,1.80,6.62,1.80],[4.47,1.80,4.47,3.84],[6.50,1.80,6.50,3.84,[],0.22],[6.62,1.80,6.62,2.30],[6.62,2.30,7.50,2.30,[[6.72,7.42,-1]]],
  [7.50,0.36,7.50,3.55,[[2.75,3.48]]],[7.50,3.55,9.90,3.55,[[8.25,8.98,0]]],[7.42,3.55,7.42,4.85],[4.45,4.85,9.90,4.85,[[4.85,5.58],[6.66,7.39]]],[5.70,4.85,5.70,8.61]];
@@ -217,20 +218,21 @@ const KW=[2.73,8.42],KZ=7.0,RZ=9.0,Y_A=0.36,Y_B=8.61;
 const mRamp=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
 function rampZ(x){return Math.min(RZ,KZ+(Math.min(x-KW[0],KW[1]-x))*0.703);}
 KW.forEach(x=>{box(G.f2,x-0.06,Y_A,F2,x+0.06,Y_B,KZ,mIn);COL[2].push([x,Y_A,x,Y_B,0.06]);});
-quad(G.roof,P(KW[0],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[0],Y_B,KZ),mRamp);
-quad(G.roof,P(KW[1],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[1],Y_B,KZ),mRamp);
-[Y_A,Y_B].forEach(y=>poly(G.roof,[P(KW[0],y,F2),P(KW[0],y,KZ),P(XM,y,RZ),P(KW[1],y,KZ),P(KW[1],y,F2)],mIn));
-[[5.9],[7.3]].forEach(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>rampZ(x)-0.02;quad(G.roof,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mGlass);});
+const RA=new THREE.Group(),RB=new THREE.Group(),GA=new THREE.Group(),GB=new THREE.Group();[RA,RB,GA,GB].forEach(g=>G.att.add(g));
+quad(RA,P(KW[0],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[0],Y_B,KZ),mRamp);
+quad(RB,P(KW[1],Y_A,KZ),P(XM,Y_A,RZ),P(XM,Y_B,RZ),P(KW[1],Y_B,KZ),mRamp);
+[[Y_A,GA],[Y_B,GB]].forEach(([y,g])=>poly(g,[P(KW[0],y,F2),P(KW[0],y,KZ),P(XM,y,RZ),P(KW[1],y,KZ),P(KW[1],y,F2)],mIn));
+[[5.9],[7.3]].forEach(([y])=>{const x0=7.4-0.47,x1=7.4+0.47,z=x=>rampZ(x)-0.02;quad(RB,P(x0,y-0.8,z(x0)),P(x1,y-0.8,z(x1)),P(x1,y+0.8,z(x1)),P(x0,y+0.8,z(x0)),mGlass);});
 {const zx=1.775,sh=shapeFrom([[XM-zx,Y_A],[XM+zx,Y_A],[XM+zx,Y_B],[XM-zx,Y_B]],[hole]);const geo=new THREE.ShapeGeometry(sh);geo.rotateX(Math.PI/2);
  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:0.28,side:THREE.DoubleSide}));m.position.y=F2+0.01;G.f2.add(m);}
 
 const FG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];G.r0.add(FG[0]);G.r1.add(FG[1]);G.f2.add(FG[2]);
 const FCOL=[[],[],[]],FR=[[],[],[]];let furnished=false;
 const cW=M(0xb08a62),cF=M(0x8d939a),cB=M(0xeeeae2),cK=M(0x1c1c1c),cT=M(0xdcd6cc),cR=M(0xc9b9a3),cS=M(0xf2f2f2);
-let CUR=null,ITEMS=[],OFF={};try{OFF=JSON.parse(localStorage.getItem('maison_meubles_v1')||'{}');}catch(e){OFF={};}
+let CUR=null,ITEMS=[],OFF={};try{OFF=JSON.parse(localStorage.getItem('maison_meubles_v2')||'{}');}catch(e){OFF={};}
 function fb(l,x0,y0,x1,y1,z0,z1,m){const g=CUR||FG[l];const b=box(g,x0,y0,z0,x1,y1,z1,m);if(CUR){b.position.x-=CUR.userData.ox;b.position.z-=CUR.userData.oy;}return b;}
-function item(l,ox,oy,fn,nocol){const g=new THREE.Group();g.userData={l,key:'k'+ITEMS.length,ox,oy,nocol};g.position.set(ox,0,oy);FG[l].add(g);CUR=g;fn();CUR=null;ITEMS.push(g);
-  const o=OFF[g.userData.key];if(o){g.position.x=o[0];g.position.z=o[1];}return g;}
+function item(l,ox,oy,fn,nocol,fixed){const g=new THREE.Group();g.userData={l,key:'k'+ITEMS.length,ox,oy,nocol,fixed};g.position.set(ox,0,oy);FG[l].add(g);CUR=g;fn();CUR=null;ITEMS.push(g);
+  const o=fixed?null:OFF[g.userData.key];if(o){g.position.x=o[0];g.position.z=o[1];}return g;}
 function furnCol(){FCOL.forEach(c=>c.length=0);FR.forEach(c=>c.length=0);const bb=new THREE.Box3();
   for(const g of ITEMS){if(g.userData.nocol)continue;bb.setFromObject(g);const r=[bb.min.x,bb.min.z,bb.max.x,bb.max.z],l=g.userData.l;FR[l].push(r);FCOL[l].push([r[0],r[1],r[2],r[1],0],[r[2],r[1],r[2],r[3],0],[r[2],r[3],r[0],r[3],0],[r[0],r[3],r[0],r[1],0]);}
   try{Object.keys(GRID).forEach(k=>delete GRID[k]);}catch(e){}}
@@ -241,15 +243,55 @@ function bed(l,z,x0,y0,x1,y1,head){item(l,(x0+x1)/2,(y0+y1)/2,()=>{fb(l,x0,y0,x1
 function chair(l,z,x,y,face){fb(l,x-0.22,y-0.22,x+0.22,y+0.22,z+0.42,z+0.47,cW);fb(l,x-0.2,y-0.2,x+0.2,y+0.2,z,z+0.42,cW);
   const b={n:[x-0.22,y-0.22,x+0.22,y-0.18],s:[x-0.22,y+0.18,x+0.22,y+0.22]}[face];fb(l,b[0],b[1],b[2],b[3],z+0.47,z+0.9,cW);}
 const R2=(x0,y0,x1,y1)=>[(x0+x1)/2,(y0+y1)/2];
-function buildFurn(){FG.forEach(g=>g.clear());ITEMS=[];if(!furnished){furnCol();return;}const z0=F0,z1=F1,z2=F2,d=corrD;
+
+/* ---------- cuisine équipée ---------- */
+const kS=M(0x9caf9a),kC=M(0x56634f),kO=M(0xd3b48a),kBk=M(0x1e2124),kIx=M(0xb9bec2),kH=M(0x2a2a2a),kCr=M(0xf1f1ec),kRing=M(0x45494d),kLed=new THREE.MeshBasicMaterial({color:0xfff2d2}),kShade=M(0x34433a);
+function fcyl(l,x,y,z0,z1,r,m,rt){const g=CUR||FG[l];const c=new THREE.Mesh(new THREE.CylinderGeometry(rt===undefined?r:rt,r,z1-z0,24),m);c.position.set(x-(CUR?CUR.userData.ox:0),(z0+z1)/2,y-(CUR?CUR.userData.oy:0));g.add(c);return c;}
+function hnd(l,dir,c,pl,zh){const w=0.22;if(dir==='+y')fb(l,c-w/2,pl+0.02,c+w/2,pl+0.035,zh,zh+0.012,kH);else if(dir==='-y')fb(l,c-w/2,pl-0.035,c+w/2,pl-0.02,zh,zh+0.012,kH);else fb(l,pl-0.035,c-w/2,pl-0.02,c+w/2,zh,zh+0.012,kH);}
+function fr(l,dir,a,b,pl,za,zb,m,h){const g=0.003;if(dir==='+y')fb(l,a+g,pl,b-g,pl+0.02,za+g,zb-g,m);else if(dir==='-y')fb(l,a+g,pl-0.02,b-g,pl,za+g,zb-g,m);else fb(l,pl-0.02,a+g,pl,b-g,za+g,zb-g,m);if(h)hnd(l,dir,(a+b)/2,pl,zb-0.07);}
+function drawers(l,dir,a,b,pl,z,n){const hs=n===3?[0.10,0.33,0.58,0.86]:[0.10,0.48,0.86];for(let i=0;i<hs.length-1;i++)fr(l,dir,a,b,pl,z+hs[i],z+hs[i+1],kS,1);}
+function kitchen(stools){const z=F0,top=z+0.90,cl=F1-0.31;
+  item(0,...R2(7.52,0.36,11.32,0.94),()=>{
+    fb(0,7.52,0.36,8.72,0.92,z,z+2.20,kC);
+    fr(0,'+y',7.52,8.12,0.92,z+0.02,z+1.38,kS);fr(0,'+y',7.52,8.12,0.92,z+1.38,z+2.20,kS);fb(0,8.06,0.94,8.075,0.965,z+1.05,z+1.65,kH);
+    fr(0,'+y',8.12,8.72,0.92,z+0.02,z+0.44,kS,1);fr(0,'+y',8.12,8.72,0.92,z+0.44,z+0.84,kS,1);
+    fb(0,8.15,0.92,8.69,0.95,z+0.86,z+1.46,kBk);fb(0,8.22,0.95,8.62,0.97,z+1.40,z+1.415,kIx);
+    fb(0,8.15,0.92,8.69,0.95,z+1.50,z+1.88,kBk);fr(0,'+y',8.12,8.72,0.92,z+1.90,z+2.20,kS);
+    fb(0,8.72,0.36,11.32,0.88,z,z+0.10,kC);fb(0,8.72,0.36,11.32,0.90,z+0.10,z+0.86,kC);
+    drawers(0,'+y',8.72,9.32,0.90,z,3);drawers(0,'+y',9.32,10.12,0.90,z,2);
+    fr(0,'+y',10.12,10.72,0.90,z+0.10,z+0.86,kS,1);fr(0,'+y',10.72,11.32,0.90,z+0.10,z+0.86,kS,1);
+    fb(0,8.72,0.36,11.32,0.94,z+0.86,top,kO);
+    fb(0,9.36,0.44,10.08,0.92,top,top+0.006,kBk);[[9.55,0.58,0.09],[9.89,0.58,0.07],[9.55,0.80,0.07],[9.89,0.80,0.09]].forEach(([x,y,r])=>fcyl(0,x,y,top+0.006,top+0.008,r,kRing));
+    fb(0,8.72,0.36,11.94,0.372,top,z+1.45,kCr);fb(0,9.27,0.36,10.17,0.372,z+1.45,z+1.60,kCr);
+  },0,1);
+  item(0,...R2(11.30,0.36,11.94,3.35),()=>{
+    fb(0,11.32,0.36,11.94,3.33,z,z+0.10,kC);fb(0,11.30,0.36,11.94,3.33,z+0.10,z+0.86,kC);
+    fr(0,'-x',0.98,1.43,11.30,z+0.10,z+0.86,kS,1);fr(0,'-x',1.43,1.855,11.30,z+0.10,z+0.86,kS,1);fr(0,'-x',1.855,2.28,11.30,z+0.10,z+0.86,kS,1);
+    fr(0,'-x',2.28,2.88,11.30,z+0.10,z+0.86,kS,1);drawers(0,'-x',2.88,3.33,11.30,z,3);
+    fb(0,11.26,0.36,11.94,3.35,z+0.86,top,kO);fb(0,11.26,3.33,11.94,3.35,z,z+0.86,kO);
+    fb(0,11.40,1.53,11.86,2.18,top,top+0.003,kIx);fb(0,11.45,1.58,11.81,2.13,top+0.003,top+0.005,M(0x737a80));
+    fcyl(0,11.88,1.855,top,top+0.30,0.016,kIx);fb(0,11.70,1.84,11.89,1.87,top+0.27,top+0.30,kIx);
+  },0,1);
+  item(0,...R2(8.72,0.36,11.30,0.71),()=>{
+    fb(0,8.72,0.36,9.27,0.71,z+1.45,z+2.15,kC);fb(0,10.17,0.36,11.30,0.71,z+1.45,z+2.15,kC);
+    [[8.72,9.27],[10.17,10.735],[10.735,11.30]].forEach(([a,b])=>fr(0,'+y',a,b,0.71,z+1.45,z+2.15,kO));
+    fb(0,8.74,0.60,9.25,0.66,z+1.442,z+1.45,kLed);fb(0,10.19,0.60,11.28,0.66,z+1.442,z+1.45,kLed);
+    fb(0,9.27,0.36,10.17,0.86,z+1.60,z+1.66,kIx);fb(0,9.57,0.36,9.87,0.62,z+1.66,cl,kIx);
+  },1,1);
+  item(0,...R2(8.30,1.93,9.95,2.95),()=>{
+    fb(0,8.40,2.03,9.85,2.57,z,z+0.10,kC);fb(0,8.35,1.98,9.90,2.62,z+0.10,z+0.86,kC);
+    drawers(0,'-y',8.35,8.90,1.98,z,3);drawers(0,'-y',8.90,9.45,1.98,z,3);fr(0,'-y',9.45,9.90,1.98,z+0.10,z+0.86,kS,1);
+    fb(0,8.30,1.93,9.95,2.95,z+0.86,top,kO);fb(0,8.30,1.93,8.34,2.95,z,z+0.86,kO);fb(0,9.91,1.93,9.95,2.95,z,z+0.86,kO);
+    [8.72,9.53].forEach(x=>{fcyl(0,x,2.44,z+1.56,cl,0.004,kH);fcyl(0,x,2.44,z+1.42,z+1.56,0.15,kShade,0.05);fcyl(0,x,2.44,z+1.415,z+1.42,0.13,kLed);});
+  },0,1);
+  if(stools)[8.66,9.12,9.58].forEach(x=>item(0,x,3.22,()=>{fcyl(0,x,3.22,z,z+0.012,0.17,kH);fcyl(0,x,3.22,z,z+0.62,0.02,kH);fcyl(0,x,3.22,z+0.62,z+0.67,0.19,kO);fb(0,x-0.16,3.36,x+0.16,3.40,z+0.67,z+0.92,kO);}));
+}
+function buildFurn(){FG.forEach(g=>g.clear());ITEMS=[];if(!furnished){kitchen(false);furnCol();if(typeof shadows==='function')shadows();return;}const z0=F0,z1=F1,z2=F2,d=corrD;
   item(0,...R2(3.40,5.80+d,5.45,6.70+d),()=>{fb(0,3.40,5.80+d,5.45,6.70+d,z0,z0+0.45,cF);fb(0,3.40,5.80+d,5.45,6.00+d,z0+0.45,z0+0.85,cF);fb(0,3.40,5.80+d,3.60,6.70+d,z0+0.45,z0+0.65,cF);fb(0,5.25,5.80+d,5.45,6.70+d,z0+0.45,z0+0.65,cF);});
   item(0,...R2(3.92,7.05,4.92,7.50),()=>fb(0,3.92,7.05,4.92,7.50,z0,z0+0.40,cW));
   item(0,...R2(3.40,6.80+d,5.45,8.10),()=>fb(0,3.40,6.80+d,5.45,8.10,z0,z0+0.012,cR),1);
   item(0,...R2(3.50,8.15,5.35,8.55),()=>{fb(0,3.50,8.15,5.35,8.55,z0,z0+0.45,cW);fb(0,3.81,8.48,5.03,8.54,z0+0.8,z0+1.49,cK);});
   item(0,...R2(6.8,6.0,8.6,7.9),()=>{fb(0,6.8,6.5,8.6,7.4,z0+0.72,z0+0.76,cW);[[6.9,6.5],[8.5,6.5],[6.9,7.4],[8.5,7.4]].forEach(([x,y])=>fb(0,x-0.04,y-0.04,x+0.04,y+0.04,z0,z0+0.72,cW));[7.2,7.7,8.2].forEach(x=>{chair(0,z0,x,6.2,'n');chair(0,z0,x,7.7,'s');});});
-  item(0,...R2(8.15,0.36,11.25,0.96),()=>fb(0,8.15,0.36,11.25,0.96,z0,z0+0.9,cT));
-  item(0,...R2(7.55,0.36,8.15,1.0),()=>fb(0,7.55,0.36,8.15,1.0,z0,z0+2.0,cS));
-  item(0,...R2(9.0,2.0,10.8,2.9),()=>fb(0,9.0,2.0,10.8,2.9,z0,z0+0.9,cT));
   bed(0,z0,1.45,0.36,2.85,2.26,'n');
   item(0,...R2(4.75,0.95,5.55,1.75),()=>fb(0,4.75,0.95,5.55,1.75,z0,z0+0.05,cS),1);
   item(0,...R2(4.9,0.40,5.55,0.85),()=>fb(0,4.9,0.40,5.55,0.85,z0,z0+0.85,cS));
@@ -262,7 +304,7 @@ function buildFurn(){FG.forEach(g=>g.clear());ITEMS=[];if(!furnished){furnCol();
   item(1,...R2(7.55,3.65,8.4,4.5),()=>fb(1,7.55,3.65,8.4,4.5,z1,z1+0.05,cS),1);
   item(1,...R2(8.6,4.35,9.5,4.8),()=>fb(1,8.6,4.35,9.5,4.8,z1,z1+0.85,cS));
   bed(2,z2,4.9,6.6,6.3,8.5,'s');item(2,...R2(4.95,4.3,6.2,4.8),()=>fb(2,4.95,4.3,6.2,4.8,z2,z2+0.75,cW));item(2,...R2(3.0,1.0,3.5,7.5),()=>fb(2,3.0,1.0,3.5,7.5,z2,z2+0.8,cW));
-  furnCol();if(typeof shadows==='function')shadows();}
+  kitchen(true);furnCol();if(typeof shadows==='function')shadows();}
 
 /* ---------- soleil ---------- */
 const D2R=Math.PI/180,LAT=48.778,LON=2.29;
@@ -295,7 +337,7 @@ const EL=[new THREE.Group(),new THREE.Group(),new THREE.Group(),new THREE.Group(
 const EC={p:0xe8590c,l:0xf5c400,r:0x1c7ed6,t:0x9c36b5,s:0xc92a2a,g:0x2b2b2b};
 const ROOMSE=[
  [0,'Séjour (salon et repas)',[1.60,5.80,9.50,8.56],{p:5,l:2,r:1,t:1},[['p',4.0,8.52],['p',4.85,8.52],['r',4.42,8.52],['t',4.42,8.52]]],
- [0,'Cuisine',[7.55,0.40,11.90,3.48],{p:2,l:1},[['p',8.6,0.42,1.1],['p',9.6,0.42,1.1],['p',10.6,0.42,1.1],['p',9.9,2.0,1.0],['s',8.9,0.42,0.5,'Lave-vaisselle'],['s',9.5,0.42,0.1,'Plaque de cuisson 32 A'],['s',10.2,0.42,0.5,'Four'],['s',9.5,0.42,2.0,'Hotte']]],
+ [0,'Cuisine',[7.55,0.40,11.90,3.48],{p:1,l:1},[['p',9.0,0.38,1.1],['p',10.45,0.38,1.1],['p',11.15,0.38,1.1],['p',8.32,2.45,0.75],['p',7.82,0.38,0.3],['l',9.12,2.44,2.4],['s',11.92,2.6,0.4,'Lave-vaisselle'],['s',9.72,0.38,0.5,'Plaque de cuisson 32 A'],['s',8.42,0.38,0.5,'Four'],['s',8.42,0.38,1.7,'Micro-ondes'],['s',9.72,0.38,2.3,'Hotte']]],
  [0,'Chambre du RDC',[0.40,0.40,3.80,3.45],{p:3,l:1,r:1}],
  [0,'Salle d\'eau du RDC',[3.88,0.40,5.56,1.76],{l:1},[['p',5.2,0.42,1.1],['s',4.0,1.2,1.0,'Sèche-serviettes']]],
  [0,'Cellier',[5.64,0.40,7.44,1.76],{p:1,l:1},[['s',6.5,0.42,0.6,'Lave-linge'],['s',7.0,0.42,0.6,'Sèche-linge'],['s',7.05,1.76,1.0,'Chauffe-eau'],['s',5.9,1.76,1.0,'Pompe à chaleur']]],
@@ -344,11 +386,11 @@ function measureClick(cx,cy){const h=pick(cx,cy,S.children.filter(o=>o!==MG));if
 
 /* ---------- déplacer les meubles ---------- */
 let dragging=null;const dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),dragHit=new THREE.Vector3();
-function startDrag(cx,cy){if(!furnished||walk||measuring)return false;const h=pick(cx,cy,ITEMS);if(!h)return false;let g=h.object;while(g&&!ITEMS.includes(g))g=g.parent;if(!g)return false;
+function startDrag(cx,cy){if(!furnished||walk||measuring)return false;const h=pick(cx,cy,ITEMS.filter(g=>!g.userData.fixed));if(!h)return false;let g=h.object;while(g&&!ITEMS.includes(g))g=g.parent;if(!g)return false;
   dragPlane.constant=-h.point.y;dragging={g,last:h.point.clone()};wrap.style.cursor='grabbing';return true;}
 function moveDrag(cx,cy){const r=R.domElement.getBoundingClientRect();pickRay.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},cam);if(!pickRay.ray.intersectPlane(dragPlane,dragHit))return;
   dragging.g.position.x+=dragHit.x-dragging.last.x;dragging.g.position.z+=dragHit.z-dragging.last.z;dragging.last.copy(dragHit);}
-function endDrag(){const g=dragging.g;OFF[g.userData.key]=[+g.position.x.toFixed(3),+g.position.z.toFixed(3)];try{localStorage.setItem('maison_meubles_v1',JSON.stringify(OFF));}catch(e){}dragging=null;wrap.style.cursor='grab';furnCol();}
+function endDrag(){const g=dragging.g;OFF[g.userData.key]=[+g.position.x.toFixed(3),+g.position.z.toFixed(3)];try{localStorage.setItem('maison_meubles_v2',JSON.stringify(OFF));}catch(e){}dragging=null;wrap.style.cursor='grab';furnCol();}
 
 let th=2.6,ph=0.38,dist=26,tgt=new THREE.Vector3(6.15,3,4.5);
 function place(){cam.position.set(tgt.x+dist*Math.cos(ph)*Math.cos(th),tgt.y+dist*Math.sin(ph),tgt.z+dist*Math.cos(ph)*Math.sin(th));cam.lookAt(tgt);}
@@ -360,7 +402,7 @@ function levelName(f){return f<0.3?'Rez-de-chaussée':f<2.95?'Escalier':f<3.2?'�
 const ROOMS=[[0,[[4.47,1.80,6.50,3.84,'Escalier'],[3.84,0.36,5.60,1.80,'Salle d\'eau'],[5.60,0.36,7.48,1.80,'Cellier'],[4.02,4.75,5.50,5.75,'WC'],[0.30,0.30,3.84,3.79,'Chambre'],[1.75,3.79,3.36,5.75,'Entrée'],[3.36,3.79,5.60,4.75,'Couloir'],[5.60,0.30,12.0,3.84,'Cuisine'],[1.25,3.79,10.0,8.70,'Séjour']]],
  [1,[[4.47,1.80,6.50,3.84,'Escalier'],[5.68,0.30,7.50,2.30,'Dressing'],[7.50,0.30,12.0,3.55,'Chambre parentale'],[7.42,3.55,9.90,4.85,'Douche'],[0.30,0.30,4.47,3.12,'Chambre'],[1.25,3.12,3.42,5.95,'Salle de bain'],[3.42,4.85,4.45,5.95,'Salle de bain'],[3.42,3.12,7.50,4.85,'Dégagement'],[6.50,2.30,7.50,3.84,'Dégagement'],[5.70,4.85,10.0,8.70,'Chambre'],[1.25,4.85,5.70,8.70,'Chambre']]]];
 function roomAt(x,y,f){if(f>5.8)return 'Combles';if(f>0.3&&f<2.95||f>3.2&&f<5.8)return 'Escalier';const L=ROOMS[f<1?0:1][1];for(const r of L)if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3])return r[4];return '';}
-const JUMP={'Entrée':[2.55,4.35,F0,-Math.PI/2],'Séjour':[6.0,6.0,F0,Math.PI*0.75],'Cuisine':[8.3,3.25,F0,0],'Chambre du RDC':[2.2,2.95,F0,Math.PI/2],"Palier de l'étage":[5.0,4.35,F1,0],'Chambre parentale':[9.6,2.95,F1,-Math.PI/2],'Salle de bain':[2.6,4.6,F1,Math.PI/2],'Combles':[5.9,6.2,F2,0]};
+const JUMP={'Entrée':[2.55,4.35,F0,-Math.PI/2],'Séjour':[6.0,6.0,F0,Math.PI*0.75],'Cuisine':[7.9,3.35,F0,-0.88],'Chambre du RDC':[2.2,2.95,F0,Math.PI/2],"Palier de l'étage":[5.0,4.35,F1,0],'Chambre parentale':[9.6,2.95,F1,-Math.PI/2],'Salle de bain':[2.6,4.6,F1,Math.PI/2],'Combles':[5.9,6.2,F2,0]};
 const jump=document.getElementById('jump'),mini=document.getElementById('mini'),mc=mini.getContext('2d');let target=null;
 jump.addEventListener('pointerdown',e=>e.stopPropagation());jump.onchange=()=>{const j=JUMP[jump.value];if(j){[wx,wy,wf,yaw]=j;eye=wf+1.62;pitch=0;target=null;route=null;}jump.value='';};
 function drawMini(){const W=mini.width,H=mini.height;mc.fillStyle='#fff';mc.fillRect(0,0,W,H);const im=(wf<1.6?t0:wf<5.8?t1:null);
@@ -423,15 +465,16 @@ wrap.addEventListener('pointermove',e=>{if(dragging){moveDrag(e.clientX,e.client
 wrap.addEventListener('pointerup',e=>{if(dragging){endDrag();downAt=null;return;}const click=downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<6&&e.target===R.domElement;if(click){if(measuring)measureClick(e.clientX,e.clientY);else if(walk)clickWalk(e.clientX,e.clientY);}downAt=null;pts.delete(e.pointerId);});wrap.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
 wrap.addEventListener('wheel',e=>{if(walk)return;e.preventDefault();dist=Math.max(4,Math.min(60,dist*(1+Math.sign(e.deltaY)*0.1)));place();},{passive:false});
 const MODES={ext:['Vue extérieure côté rue','Faîtage 9,61 m',{},[2.6,0.38,26,6.15,3,4.5]],
- toit:['Sans le toit','En jaune : 1,80 m ou plus (27,5 m²)',{roof:0},[2.2,0.85,24,6.15,4,4.5]],
- etage:['Étage','4 chambres, salle de bain, douche',{roof:0,f2:0},[1.75,1.05,22,6.15,3,4.5]],
- rdc:['Rez-de-chaussée','Séjour 30 m², cuisine 16 m², chambre',{roof:0,f2:0,f1:0,r1:0,s1:0},[1.75,1.1,21,6.15,0.5,4.5]],
+ toit:['Sans le toit','En jaune : 1,80 m ou plus (27,5 m²)',{roof:0,att:0},[2.2,0.85,24,6.15,4,4.5]],
+ etage:['Étage','4 chambres, salle de bain, douche',{roof:0,f2:0,att:0},[1.75,1.05,22,6.15,3,4.5]],
+ rdc:['Rez-de-chaussée','Séjour 30 m², cuisine 16 m², chambre',{roof:0,f2:0,f1:0,r1:0,s1:0,att:0},[1.75,1.1,21,6.15,0.5,4.5]],
+ comb:['Combles (vue en coupe)','En jaune : 1,80 m ou plus (27,5 m²)',{roof:0},[2.45,0.62,17,5.6,6.4,4.5]],
  ter:['Terrain et soleil','Parcelle de 474 m², jardin au sud-ouest',{},[2.3,0.75,58,14,0,2]],
- esc:['Escalier','marches balancées',{roof:0,f2:0,f1:0,r1:0,s1:0},[2.2,0.8,8.5,5.4,1.2,2.8]]};
+ esc:['Escalier','marches balancées',{roof:0,f2:0,f1:0,r1:0,s1:0,att:0},[2.2,0.8,8.5,5.4,1.2,2.8]]};
 let curMode='ext';function setMode(k){curMode=k;if(k==='walk'){startWalk();return;}stopWalk();const m=MODES[k];if(k==='esc')m[1]=NRIS+' hauteurs, marches balancées';Object.entries(G).forEach(([n,g])=>g.visible=m[2][n]!==0);hl.textContent=m[0];hv.textContent=m[1];
   [th,ph,dist]=m[3];tgt.set(m[3][3],m[3][4],m[3][5]);place();document.querySelectorAll('#modes button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));}
 document.querySelectorAll('#modes button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-let last=performance.now();function loop(now){const dt=Math.min(0.05,((now||last)-last)/1000);last=now||last;if(walk)stepWalk(dt);if(sunAnim){SUN.hr+=dt*1.2;if(SUN.hr>21.5){SUN.hr=21.5;sunAnim=false;document.getElementById('sunPlay').classList.remove('on');}document.getElementById('sunHr').value=SUN.hr;placeSun();}R.render(S,cam);requestAnimationFrame(loop);}
+let last=performance.now();function loop(now){const dt=Math.min(0.05,((now||last)-last)/1000);last=now||last;if(walk)stepWalk(dt);if(curMode==='comb'&&!walk){const q=cam.position;RA.visible=q.x>XM;RB.visible=q.x<=XM;GA.visible=q.z>Y_A;GB.visible=q.z<Y_B;}else if(!RA.visible||!RB.visible||!GA.visible||!GB.visible){RA.visible=RB.visible=GA.visible=GB.visible=true;}if(sunAnim){SUN.hr+=dt*1.2;if(SUN.hr>21.5){SUN.hr=21.5;sunAnim=false;document.getElementById('sunPlay').classList.remove('on');}document.getElementById('sunHr').value=SUN.hr;placeSun();}R.render(S,cam);requestAnimationFrame(loop);}
 document.getElementById('corr').onchange=e=>{buildI0(+e.target.value);buildFurn();shadows();};
 const tog=(id,fn)=>{const b=document.getElementById(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);fn(on);};};
 tog('bElec',on=>EL.forEach(g=>g.visible=on));tog('bSols',on=>FL.forEach(g=>g.visible=on));
@@ -439,7 +482,7 @@ tog('bMes',on=>{measuring=on;MP=[];MG.clear();hv.textContent=on?'Cliquez deux po
 document.getElementById('stairSel').onchange=e=>{buildStairs(+e.target.value);shadows();if(curMode==='esc')setMode('esc');};
 const sd=document.getElementById('sunDate'),sh=document.getElementById('sunHr');sd.onchange=()=>{const [m,d]=sd.value.split('-').map(Number);SUN.m=m;SUN.d=d;placeSun();};sh.oninput=()=>{SUN.hr=+sh.value;placeSun();};
 let sunAnim=false;document.getElementById('sunPlay').onclick=function(){sunAnim=!sunAnim;this.classList.toggle('on',sunAnim);if(sunAnim&&SUN.hr>=21.5){SUN.hr=5.5;}};
-document.getElementById('bFurn').onclick=function(){furnished=!furnished;this.classList.toggle('on',furnished);this.setAttribute('aria-pressed',furnished);buildFurn();};buildI0(0);shadows();placeSun();size();setMode('ext');loop();
+document.getElementById('bFurn').onclick=function(){furnished=!furnished;this.classList.toggle('on',furnished);this.setAttribute('aria-pressed',furnished);buildFurn();};buildI0(0);buildFurn();shadows();placeSun();size();setMode('ext');loop();
 for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i].textContent||'';}
 }
 </script>
